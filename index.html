@@ -795,6 +795,8 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.6s ease;
+      padding: 20px;
+      text-align: center;
     }
 
     #celebration.show {
@@ -803,13 +805,13 @@
     }
 
     .celebration-img {
-      width: 190px;
-      height: 190px;
+      width: 150px;
+      height: 150px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--gold);
       box-shadow: 0 0 50px rgba(255, 215, 0, 0.25);
-      margin-bottom: 28px;
+      margin-bottom: 20px;
       opacity: 0;
       transform: scale(0.5);
       transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
@@ -822,9 +824,8 @@
 
     .celebration-text {
       font-family: 'Playfair Display', serif;
-      font-size: 2.8rem;
+      font-size: 2.2rem;
       font-weight: 700;
-      text-align: center;
       background: linear-gradient(135deg, var(--pink-light), var(--gold), var(--pink-mid), var(--gold));
       background-size: 300% 300%;
       -webkit-background-clip: text;
@@ -842,12 +843,15 @@
 
     .celebration-sub {
       font-family: 'Dancing Script', cursive;
-      font-size: 1.4rem;
+      font-size: 1.2rem;
       color: var(--pink-light);
-      text-align: center;
+      line-height: 1.6;
+      max-width: 600px;
+      margin: 0 auto;
       opacity: 0;
       transform: translateY(20px);
       transition: all 0.6s ease 0.4s;
+      white-space: pre-line;
     }
 
     #celebration.show .celebration-sub {
@@ -855,7 +859,7 @@
       transform: translateY(0);
     }
 
-    /* ===== RESPONSIVE ===== */
+    /* ... RESPONSIVE ... */
     @media (max-width: 600px) {
       .day-card {
         padding: 26px 18px 22px;
@@ -992,6 +996,12 @@
       opacity: 1;
       transform: scale(1.05);
       transition: opacity 2.5s ease-in-out, transform 10s linear;
+    }
+
+    #background-slideshow.clear-view::after {
+      backdrop-filter: none;
+      background: rgba(0, 0, 0, 0.1);
+      /* Much lighter overlay */
     }
   </style>
 </head>
@@ -1158,8 +1168,14 @@
   <!-- CELEBRATION -->
   <div id="celebration">
     <img class="celebration-img" src="./images/image7.gif" alt="Celebration!">
-    <div class="celebration-text">She Said Yes! 💖</div>
-    <p class="celebration-sub">Now and forever, it's you and me… 🥰✨</p>
+    <div class="celebration-text">Happy Valentine’s Day my love ❤️</div>
+    <div class="celebration-sub">I just wanted to do something that would make you smile today.
+      Not to prove anything, not because I have to but because loving you makes me want to.
+      You mean so much to me. Your presence, your laugh, your heart — all of it makes my days better.
+      Even when things are hard, my feelings for you are real and strong.
+      I hope this little surprise reminds you how special you are to me, and how grateful I am to have you in my life.
+      Today I just want you to feel loved, appreciated, and cared for — nothing more, nothing less.
+      I love you 🤍</div>
   </div>
 
   <!-- AUDIO -->
@@ -1373,6 +1389,56 @@
       btnNo.addEventListener('click', dodgeNo);
       btnNo.addEventListener('touchstart', e => { e.preventDefault(); dodgeNo(); }, { passive: false });
 
+      /* ===== MUSIC ===== */
+      const musicToggle = document.getElementById('musicToggle');
+      const bgMusic = document.getElementById('bgMusic');
+      let playing = false;
+
+      musicToggle.addEventListener('click', () => {
+        if (playing) {
+          bgMusic.pause();
+          musicToggle.textContent = '🔇';
+          musicToggle.classList.remove('playing');
+        } else {
+          bgMusic.volume = 0.3;
+          bgMusic.play().catch(() => { });
+          musicToggle.textContent = '🎵';
+          musicToggle.classList.add('playing');
+        }
+        playing = !playing;
+      });
+
+      /* ===== BACKGROUND SLIDESHOW ===== */
+      const bgContainer = document.getElementById('background-slideshow');
+      const totalImages = 17;
+      const images = [];
+      let slideshowInterval;
+
+      for (let i = 1; i <= totalImages; i++) {
+        const div = document.createElement('div');
+        div.className = 'bg-slide';
+        div.style.backgroundImage = `url('./images/her1 (${i}).jpg')`;
+        bgContainer.appendChild(div);
+        images.push(div);
+      }
+
+      let currentBg = 0;
+      // Show first image initially
+      if (images.length > 0) {
+        images[0].classList.add('active');
+      }
+
+      function startSlideshow() {
+        slideshowInterval = setInterval(() => {
+          if (images.length === 0) return;
+          images[currentBg].classList.remove('active');
+          currentBg = (currentBg + 1) % images.length;
+          images[currentBg].classList.add('active');
+        }, 5000);
+      }
+
+      startSlideshow();
+
       /* ===== YES — CELEBRATION ===== */
       const celebration = document.getElementById('celebration');
       const app = document.getElementById('app');
@@ -1382,9 +1448,22 @@
         app.style.display = 'none'; // Hide the form/card
         celebration.classList.add('show');
 
+        // Stop slideshow and change background
+        clearInterval(slideshowInterval);
+        bgContainer.classList.add('clear-view');
+
+        // Remove existing slides to ensure clean transition
+        bgContainer.innerHTML = '';
+
+        const finalBg = document.createElement('div');
+        finalBg.className = 'bg-slide active';
+        finalBg.style.backgroundImage = "url('./images/Luv.jpeg')";
+        finalBg.style.opacity = '1';
+        bgContainer.appendChild(finalBg);
+
         const heart = confetti.shapeFromPath({
           path: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
-        });//
+        });
 
         const defs = {
           spread: 360, ticks: 200, gravity: 0.4, decay: 0.94,
@@ -1414,50 +1493,6 @@
           if (++c > 30) clearInterval(iv);
         }, 400);
       });
-
-      /* ===== MUSIC ===== */
-      const musicToggle = document.getElementById('musicToggle');
-      const bgMusic = document.getElementById('bgMusic');
-      let playing = false;
-
-      musicToggle.addEventListener('click', () => {
-        if (playing) {
-          bgMusic.pause();
-          musicToggle.textContent = '🔇';
-          musicToggle.classList.remove('playing');
-        } else {
-          bgMusic.volume = 0.3;
-          bgMusic.play().catch(() => { });
-          musicToggle.textContent = '🎵';
-          musicToggle.classList.add('playing');
-        }
-        playing = !playing;
-      });
-      /* ===== BACKGROUND SLIDESHOW ===== */
-      const bgContainer = document.getElementById('background-slideshow');
-      const totalImages = 17;
-      const images = [];
-
-      for (let i = 1; i <= totalImages; i++) {
-        const div = document.createElement('div');
-        div.className = 'bg-slide';
-        div.style.backgroundImage = `url('./images/her1 (${i}).jpg')`;
-        bgContainer.appendChild(div);
-        images.push(div);
-      }
-
-      let currentBg = 0;
-      // Show first image initially
-      if (images.length > 0) {
-        images[0].classList.add('active');
-      }
-
-      setInterval(() => {
-        if (images.length === 0) return;
-        images[currentBg].classList.remove('active');
-        currentBg = (currentBg + 1) % images.length;
-        images[currentBg].classList.add('active');
-      }, 5000);
 
     })();
   </script>
